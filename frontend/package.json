@@ -9,6 +9,7 @@
     "@types/date-fns": "^2.6.0",
     "axios": "^0.19.2",
     "bootstrap": "^4.5.0",
+    "core-js-pure": "^3.48.0",
     "jwt-decode": "^2.2.0",
     "react": "^16.13.1",
     "react-credit-cards": "^0.8.2",
@@ -21,7 +22,7 @@
     "redux": "^4.0.5"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "set \"NODE_OPTIONS=--openssl-legacy-provider\" && react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"

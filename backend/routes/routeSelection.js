@@ -1,7 +1,6 @@
-var express = require('express');
+var express = require("express");
 var router = express.Router();
-var bus = require('../models/Buses');
-
+var bus = require("../models/Buses");
 
 // router.get('/', (req, res) => {
 //     bus.find({ companyName, startCity, totalseats, availableseats }, (err, result) => {
@@ -10,26 +9,38 @@ var bus = require('../models/Buses');
 //     })
 // })
 
-router.post('/', (req, res) => {
+router.post("/", (req, res) => {
+  // If caller provides a bus ID, return that bus. Otherwise, treat it as a route search.
+  if (req.body && req.body.bId) {
+    return bus.findOne({ _id: req.body.bId }, (err, busItem) => {
+      if (err) {
+        return res.json({
+          status: false,
+          message: "error while searching with ID",
+        });
+      }
+      return res.json({ bus: busItem });
+    });
+  }
 
-    bus.find({ 'startCity': req.body.startCity, 'destination': req.body.destination }).exec((err, bus) => {
-        if (err) {
-            res.json({ status: false, message: "error while searching" })
-        }
-        else res.json({ bus })
-    })
-})
+  if (!req.body || !req.body.startCity || !req.body.destination) {
+    return res
+      .status(400)
+      .json({
+        status: false,
+        message: "startCity and destination are required",
+      });
+  }
 
-router.post('/', (req, res) => {
-
-    bus.findOne({ _id: req.body.bId }, (err, bus) => {
-        if (err) {
-            res.json({ status: false, message: "error while searching with ID" })
-        }
-        else
-            res.json({ bus })
-    })
-})
+  bus
+    .find({ startCity: req.body.startCity, destination: req.body.destination })
+    .exec((err, busItems) => {
+      if (err) {
+        return res.json({ status: false, message: "error while searching" });
+      }
+      return res.json({ bus: busItems });
+    });
+});
 
 // router.post('/', (req, res) => {
 //     let newBus = new bus(req.body)
@@ -38,20 +49,5 @@ router.post('/', (req, res) => {
 //         else res.status(201).json(bus)
 //     })
 // })
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 module.exports = router;
